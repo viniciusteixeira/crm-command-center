@@ -1,0 +1,232 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String      @id @default(cuid())
+  email        String      @unique
+  passwordHash String
+  name         String
+  role         String      @default("admin")
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  crmActions   CrmAction[]
+
+  @@map("users")
+}
+
+/// Fonte de dados analitica (Databricks Gold ou BigQuery). Secrets em configEnc.
+model DataSource {
+  id        String      @id @default(cuid())
+  key       String      @unique
+  type      String // databricks | bigquery
+  name      String
+  configEnc String // JSON criptografado (AES-256-GCM)
+  enabled   Boolean     @default(true)
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+  queries   GoldQuery[]
+
+  @@map("data_sources")
+}
+
+/// Consulta a uma camada Gold/analitica. SQL editavel pela UI, com placeholders.
+model GoldQuery {
+  id            String      @id @default(cuid())
+  key           String      @unique
+  name          String
+  description   String?
+  dataSourceId  String
+  dataSource    DataSource  @relation(fields: [dataSourceId], references: [id])
+  sqlText       String // SELECT/WITH com placeholders {{catalog}}, {{start}}, {{end}}
+  defaultParams Json        @default("{}")
+  cacheTtlSec   Int         @default(300)
+  /// Custo estimado no Databricks: baixo | medio | alto
+  dbCostTier    String?
+  enabled       Boolean     @default(true)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  rules         AlertRule[]
+
+  @@map("gold_queries")
+}
+
+/// Regra de alerta: liga uma query a um avaliador + cadencia + canais.
+model AlertRule {
+  id              String   @id @default(cuid())
+  key             String   @unique
+  name            String
+  alertType       String
+  goldQueryId     String
+  goldQuery       GoldQuery @relation(fields: [goldQueryId], references: [id])
+  evaluatorType   String // deviation | threshold | topN
+  config          Json     @default("{}") // RuleConfig (limiares, severityMap, dedupWindowMin...)
+  schedule        String   @default("*/15 * * * *") // cron (cadencia da consulta)
+  channelIds      String[] @default([]) // canais por alerta
+  brandScope      String?  // marca/catalogo default (null = usa brand do request)
+  severityDefault String   @default("warning")
+  enabled         Boolean  @default(false)
+  lastRunAt       DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  alerts          Alert[]
+
+  @@map("alert_rules")
+}
+
+/// Canal de notificacao. Secrets (tokens/senhas) em configEnc.
+model Channel {
+  id        String   @id @default(cuid())
+  type      String // email | slack | whatsapp | webhook
+  name      String
+  configEnc String // JSON criptografado
+  enabled   Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("channels")
+}
+
+model Alert {
+  id         String       @id @default(cuid())
+  alertType  String
+  severity   String // info | warning | high | critical
+  ruleId     String?
+  rule       AlertRule?   @relation(fields: [ruleId], references: [id])
+  status     String       @default("open") // open | ack | resolved
+  title      String
+  payload    Json
+  summaryAi  String?
+  dedupKey   String
+  entityId   String? // userId do jogador, quando aplicavel
+  brand      String?
+  createdAt  DateTime     @default(now())
+  resolvedAt DateTime?
+  events     AlertEvent[]
+  actions    CrmAction[]
+
+  @@index([alertType, createdAt])
+  @@index([severity, status])
+  @@map("alerts")
+}
+
+model AlertEvent {
+  id        String   @id @default(cuid())
+  alertId   String
+  alert     Alert    @relation(fields: [alertId], references: [id], onDelete: Cascade)
+  type      String // created | notified | ack | resolved | error
+  channel   String?
+  detail    Json     @default("{}")
+  createdAt DateTime @default(now())
+
+  @@index([alertId])
+  @@map("alert_events")
+}
+
+model AlertDedup {
+  id        String   @id @default(cuid())
+  dedupKey  String   @unique
+  alertId   String?
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@map("alert_dedup")
+}
+
+model CrmAction {
+  id         String   @id @default(cuid())
+  alertId    String?
+  alert      Alert?   @relation(fields: [alertId], references: [id])
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id])
+  actionType String
+  notes      String?
+  createdAt  DateTime @default(now())
+
+  @@map("crm_actions")
+}
+
+/// Configuracoes da aplicacao (SMTP, Anthropic...) — valor JSON criptografado.
+model AppSetting {
+  id        String   @id @default(cuid())
+  key       String   @unique // smtp | anthropic
+  valueEnc  String
+  updatedAt DateTime @updatedAt
+
+  @@map("app_settings")
+}
+
+/// Saude/cadencia dos jobs.
+model SystemJob {
+  id         String    @id @default(cuid())
+  jobKey     String    @unique
+  lastRunAt  DateTime?
+  lastStatus String? // ok | error | running
+  lastError  String?
+  durationMs Int?
+  updatedAt  DateTime  @updatedAt
+
+  @@map("system_jobs")
+}
+
+/// Mensagens do WhatsApp OFICIAL (Meta Cloud API) — inbox de conversas.
+model WaMessage {
+  id          String   @id @default(cuid())
+  waId        String?  @unique // id da mensagem na Meta (wamid...)
+  direction   String // in | out
+  contact     String // numero do outro lado (wa_id)
+  contactName String?
+  fromNumber  String?
+  toNumber    String?
+  type        String   @default("text")
+  body        String?
+  status      String? // sent | delivered | read | failed (mensagens out)
+  raw         Json     @default("{}")
+  timestamp   DateTime @default(now())
+  createdAt   DateTime @default(now())
+
+  @@index([contact, timestamp])
+  @@map("wa_messages")
+}
+
+/// Disparo em lista (WhatsApp nao oficial).
+model WaBroadcastJob {
+  id          String            @id @default(cuid())
+  status      String
+  total       Int
+  sent        Int               @default(0)
+  failed      Int               @default(0)
+  skipped     Int               @default(0)
+  delayMinSec Int
+  delayMaxSec Int
+  hasImage    Boolean           @default(false)
+  hasButton   Boolean           @default(false)
+  startedAt   DateTime          @default(now())
+  finishedAt  DateTime?
+  items       WaBroadcastSend[]
+
+  @@index([startedAt])
+  @@map("wa_broadcast_jobs")
+}
+
+/// Cada numero de um disparo.
+model WaBroadcastSend {
+  id        String         @id @default(cuid())
+  jobId     String
+  job       WaBroadcastJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  to        String
+  status    String // sent | error | skipped
+  error     String?
+  preview   String?
+  createdAt DateTime       @default(now())
+
+  @@index([to, status])
+  @@index([jobId])
+  @@index([createdAt])
+  @@map("wa_broadcast_sends")
+}
