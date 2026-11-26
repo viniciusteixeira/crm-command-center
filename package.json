@@ -1,0 +1,29 @@
+{
+  "name": "crm-command-center",
+  "version": "0.1.0",
+  "private": true,
+  "description": "CRM Command Center — alertas inteligentes near-real-time para operacao de CRM em iGaming",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,worker,web -c blue,magenta,green \"npm:dev:api\" \"npm:dev:worker\" \"npm:dev:web\"",
+    "dev:api": "npm -w @crm/api run dev",
+    "dev:worker": "npm -w @crm/api run dev:worker",
+    "dev:web": "npm -w @crm/web run dev",
+    "build": "npm -w @crm/shared run build && npm -w @crm/api run build && npm -w @crm/web run build",
+    "db:migrate": "npm -w @crm/api run db:migrate",
+    "db:generate": "npm -w @crm/api run db:generate",
+    "db:seed": "npm -w @crm/api run db:seed",
+    "db:studio": "npm -w @crm/api run db:studio",
+    "lint": "npm -w @crm/api run lint --if-present && npm -w @crm/web run lint --if-present"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "typescript": "^5.7.3"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

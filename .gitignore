@@ -1,0 +1,42 @@
+# dependencies
+node_modules/
+.npm/
+
+# build output
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# environment and secrets (never commit)
+.env
+.env.*
+!.env.example
+*.local
+
+# data source credentials and WhatsApp session
+credentials/*
+!credentials/README.md
+wa-session/
+*-service-account*.json
+
+# database dumps and archives
+docs/*.sql
+*.sql.gz
+*.dump
+*.zip
+
+# prisma
+apps/api/prisma/*.db
+
+# logs
+*.log
+logs/
+
+# os / editor / assistants
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.claude/
+.cursor/
