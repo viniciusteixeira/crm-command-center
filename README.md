@@ -14,12 +14,19 @@ channel when something looks wrong, and keeps the noise down so the team keeps r
 > The interface and the seeded rule texts are in Portuguese (pt-BR) because the tool was built for a
 > Brazilian operation. Code, comments in docs and this README are in English.
 
-<!--
-Add screenshots to docs/screenshots/ and uncomment:
+## Screenshots
 
-![Dashboard](./docs/screenshots/dashboard.png)
-![Alert detail](./docs/screenshots/alert-detail.png)
--->
+The data in these screens is fictional: a demo bonus-abuse campaign seeded locally.
+
+| Dashboard | Alerts |
+| --- | --- |
+| ![Dashboard with alerts by hour](./docs/screenshots/dashboard.png) | ![Alert list with severities and status](./docs/screenshots/alerts.png) |
+| **Rules** (editable JSON config) | **Queries** (SQL editor) |
+| ![Rule editor](./docs/screenshots/rules.png) | ![Query editor](./docs/screenshots/queries.png) |
+
+**Channels:** one fictional channel per type (Slack, Telegram, e-mail, WhatsApp, webhook), with secrets masked.
+
+![Notification channels](./docs/screenshots/channels.png)
 
 ## Table of contents
 

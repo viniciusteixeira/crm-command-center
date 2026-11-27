@@ -8,6 +8,20 @@ Console de operação que transforma **SQL do data warehouse em alertas prioriza
 repetição** para um time de CRM em apostas online (iGaming). Ele monitora os dados, avisa a pessoa
 certa no canal certo quando algo foge do normal e mantém o ruído baixo para o time continuar lendo.
 
+## Telas
+
+Os dados são fictícios: uma campanha de abuso de bônus simulada localmente.
+
+| Dashboard | Alertas |
+| --- | --- |
+| ![Dashboard com alertas por hora](./docs/screenshots/dashboard.png) | ![Lista de alertas com severidade e status](./docs/screenshots/alerts.png) |
+| **Regras** (configuração em JSON) | **Queries** (editor SQL) |
+| ![Editor de regra](./docs/screenshots/rules.png) | ![Editor de query](./docs/screenshots/queries.png) |
+
+**Canais:** um canal fictício de cada tipo (Slack, Telegram, e-mail, WhatsApp, webhook), com segredos mascarados.
+
+![Canais de notificação](./docs/screenshots/channels.png)
+
 ## O problema
 
 - **O dinheiro anda mais rápido que o relatório.** Abuso de bônus, saque relâmpago e multi-contas
