@@ -22,7 +22,7 @@ export async function alertRoutes(app: FastifyInstance) {
 
     // Dashboard considera apenas alertas do dia atual
     const today = { createdAt: { gte: startOfDay } };
-    const [openBySeverity, byStatus, todayTotal, todayCritical, recent, rules, jobs] = await Promise.all([
+    const [openBySeverity, byStatus, todayTotal, todayCritical, recent, rules, jobs, todayRows] = await Promise.all([
       prisma.alert.groupBy({ by: ['severity'], where: { ...today, status: 'open' }, _count: { _all: true } }),
       prisma.alert.groupBy({ by: ['status'], where: today, _count: { _all: true } }),
       prisma.alert.count({ where: today }),
@@ -35,7 +35,18 @@ export async function alertRoutes(app: FastifyInstance) {
       }),
       prisma.alertRule.findMany({ select: { enabled: true, severityDefault: true } }),
       prisma.systemJob.findMany({ orderBy: { updatedAt: 'desc' }, take: 30 }),
+      prisma.alert.findMany({ where: today, select: { createdAt: true, severity: true } }),
     ]);
+
+    const currentHour = new Date().getHours();
+    const hourly = Array.from({ length: currentHour + 1 }, (_, hour) => ({ hour, critical: 0, high: 0, other: 0 }));
+    for (const row of todayRows) {
+      const bucket = hourly[row.createdAt.getHours()];
+      if (!bucket) continue;
+      if (row.severity === 'critical') bucket.critical++;
+      else if (row.severity === 'high') bucket.high++;
+      else bucket.other++;
+    }
 
     const sevCount = (s: string) => openBySeverity.find((r) => r.severity === s)?._count._all ?? 0;
     const statusCount = (s: string) => byStatus.find((r) => r.status === s)?._count._all ?? 0;
@@ -64,6 +75,7 @@ export async function alertRoutes(app: FastifyInstance) {
           lastError: j.lastError,
         })),
       },
+      hourly,
       recent,
     };
   });

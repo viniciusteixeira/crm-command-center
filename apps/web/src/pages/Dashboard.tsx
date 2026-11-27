@@ -12,6 +12,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { clsx } from 'clsx';
+import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { api } from '../lib/api';
 import { StatCard } from '../components/StatCard';
 import { SeverityBadge } from '../components/SeverityBadge';
@@ -31,6 +32,7 @@ interface Summary {
     running: number;
     list: { jobKey: string; lastStatus?: string; lastRunAt?: string; durationMs?: number; lastError?: string }[];
   };
+  hourly: { hour: number; critical: number; high: number; other: number }[];
   recent: {
     id: string;
     severity: string;
@@ -78,6 +80,29 @@ export default function Dashboard() {
             <StatCard label="Total do dia" value={number(s.today.total)} hint={`${s.today.critical} criticos`} icon={<CalendarClock size={14} />} />
             <StatCard label="Resolvidos (dia)" value={number(s.status.resolved)} tone="good" icon={<CheckCircle2 size={14} />} />
           </div>
+
+          {s.today.total > 0 && (
+            <div className="card p-4">
+              <h2 className="font-medium text-sm mb-3">Alertas por hora</h2>
+              <div className="h-48">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={s.hourly.map((h) => ({ ...h, label: `${String(h.hour).padStart(2, '0')}h` }))}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#232a33" vertical={false} />
+                    <XAxis dataKey="label" stroke="#8b95a3" fontSize={11} tickLine={false} axisLine={false} />
+                    <YAxis stroke="#8b95a3" fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} />
+                    <Tooltip
+                      cursor={{ fill: 'rgba(255,255,255,0.03)' }}
+                      contentStyle={{ background: '#14181d', border: '1px solid #232a33', borderRadius: 10 }}
+                    />
+                    <Legend wrapperStyle={{ fontSize: 11 }} />
+                    <Bar dataKey="critical" name="Critico" stackId="s" fill="#ef4444" />
+                    <Bar dataKey="high" name="Alto" stackId="s" fill="#f59e0b" />
+                    <Bar dataKey="other" name="Atencao / info" stackId="s" fill="#3b82f6" radius={[4, 4, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          )}
 
           <div className="grid lg:grid-cols-3 gap-4">
             {/* problemas do dia / alertas recentes */}
