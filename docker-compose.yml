@@ -1,5 +1,5 @@
-# OPCIONAL — o projeto roda com Postgres/Redis nativos (Homebrew).
-# Use isto apenas se preferir containers. Mailpit fornece SMTP de teste (UI em :8025).
+# Local backing services: Postgres, Redis and Mailpit (a fake SMTP server, UI on :8025).
+# Credentials match .env.example. Skip this file if you already run Postgres and Redis natively.
 services:
   postgres:
     image: postgres:16-alpine
