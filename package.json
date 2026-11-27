@@ -2,7 +2,7 @@
   "name": "crm-command-center",
   "version": "0.1.0",
   "private": true,
-  "description": "CRM Command Center — alertas inteligentes near-real-time para operacao de CRM em iGaming",
+  "description": "Operations console that turns warehouse SQL into deduplicated, prioritised CRM alerts",
   "workspaces": [
     "packages/*",
     "apps/*"
@@ -13,7 +13,9 @@
     "dev:worker": "npm -w @crm/api run dev:worker",
     "dev:web": "npm -w @crm/web run dev",
     "build": "npm -w @crm/shared run build && npm -w @crm/api run build && npm -w @crm/web run build",
+    "test": "npm -w @crm/api run test",
     "db:migrate": "npm -w @crm/api run db:migrate",
+    "db:deploy": "npm -w @crm/api run db:deploy",
     "db:generate": "npm -w @crm/api run db:generate",
     "db:seed": "npm -w @crm/api run db:seed",
     "db:studio": "npm -w @crm/api run db:studio",

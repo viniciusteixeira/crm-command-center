@@ -8,5 +8,5 @@
     "types": ["node"],
     "noEmit": true
   },
-  "include": ["src/**/*", "prisma/**/*", "scripts/**/*"]
+  "include": ["src/**/*", "prisma/**/*", "scripts/**/*", "test/**/*"]
 }

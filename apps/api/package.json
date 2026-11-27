@@ -9,6 +9,7 @@
     "start": "tsx src/server.ts",
     "start:worker": "tsx src/worker.ts",
     "build": "tsc -p tsconfig.json --noEmit",
+    "test": "tsx --test test/*.test.ts",
     "db:generate": "node scripts/prisma.mjs generate",
     "db:migrate": "node scripts/prisma.mjs migrate dev",
     "db:deploy": "node scripts/prisma.mjs migrate deploy",
